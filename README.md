@@ -4,8 +4,8 @@
 
 **Sales, profit, payout-audit and customer-question dashboard for a brand selling on Trendyol and Hepsiburada**
 
-![Status](https://img.shields.io/badge/status-on%20its%20own%20server%20·%20handover%20in%20preparation-2e7d32)
-![Release](https://img.shields.io/badge/release-v0.24.0--rc.1%20·%205%20Nov%202026-455a64)
+![Status](https://img.shields.io/badge/status-in%20use-2e7d32)
+![Release](https://img.shields.io/badge/release-v1.3.1%20·%208%20Dec%202026-455a64)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
 ![Prisma](https://img.shields.io/badge/Prisma-7-2d3748?logo=prisma)
@@ -32,11 +32,11 @@ Black Wool Project · **Project Lead & Developer** · [Türkçe](README.tr.md)
 | **Client** | Fermente Mutfağım — fermented foods and natural care products, sold on two marketplaces |
 | **What it is** | A reporting panel that **never changes prices, stock or listings** on either marketplace. Its only write is an answer to a Hepsiburada customer question, sent after a preview and a second click |
 | **Screens** | Overview · Orders & returns · Products · Finance (payout audit, payments, advertising, rules) · Customer questions |
-| **Data in** | Hepsiburada API every 15 minutes · Trendyol daily Excel exports · product cost template |
-| **Scale** | This month 601 orders; payout audit checks every order line against the marketplace's own deductions — 614 orders in October, 29 flagged |
-| **Codebase** | 28 models · ~6,600 lines of TypeScript in `src` · 524 commits on the main branch · 21 test files / ~130 test cases, including 11 browser tests |
+| **Data in** | Hepsiburada API every 15 minutes · Trendyol daily Excel exports, with a Trendyol API reader in its trial stage (see *In progress*) · product cost template |
+| **Scale** | Payout audit checks every order line against the marketplace's own deductions: 614 orders in October 2026, 29 flagged |
+| **Codebase** | 33 models · ~9,000 lines of TypeScript in `src` (tests excluded) · ~680 commits on the main branch · 29 test files / ~200 test cases, including browser tests |
 
-<sub>Codebase figures measured from the repository on 6 Nov 2026 (first published 28 Oct: v0.10.7-rc.1). Order figures read from the running panel on 28 Oct 2026.</sub>
+<sub>Codebase figures measured from the main branch on 16 Dec 2026 (first published 28 Oct: v0.10.7-rc.1). Order figures read from the running panel on 28 Oct 2026.</sub>
 
 ---
 
@@ -63,13 +63,15 @@ or listings in the shops.
 | **Finance · payments & ads** | When money will be paid, and advertising cost per period |
 | **Customer questions** | Questions from both marketplaces in one inbox, median answer time, questions that expired unanswered, and questions **flagged as health-related** so the owner answers those personally. Hepsiburada questions can be answered from the panel |
 | **Users & roles** | Order, inventory and finance roles that open only their own sections; one person can hold several roles. A step-by-step guided tour of every screen, offered once on first login |
+| **Morning e-mail** | Every morning at 08:00, yesterday's sales for both marketplaces, with the same numbers as the panel. Sending since 6 Nov 2026, currently to the Black Wool team |
+| **Assistant** | Answers questions about the panel's own data in plain language. Read-only; the most common questions are answered by code without calling a model, the rest go to Claude Haiku 5.5 under a monthly spending cap. E-mail addresses and phone numbers are stripped from panel data before it reaches the model |
 
 ### In progress
 
 | Feature | Status |
 |---|---|
-| **Answering Trendyol questions** | Hepsiburada answering is done (see decision 2). Trendyol uses the same safeguards and waits for the brand's Trendyol API key |
-| **Morning summary e-mail** | Planned as the third part of the system next to the panel and the collector: every morning at 08:00 the owner receives yesterday's summary, with numbers identical to the panel's; the admin copy carries a health line (collector's last run, orders and questions received) |
+| **Answering Trendyol questions** | Hepsiburada answering is done (see decision 2). Trendyol will use the same safeguards; it is not built yet |
+| **Trendyol API** | The order reader is written and merged (16 Dec 2026): every 15 minutes, `GET` only, personal fields dropped before saving. Checked against the real API for 1–14 December: all 151 order rows from the Excel exports were found, with identical amounts. It starts with a trial week in which API data goes to a **separate table** and is compared with the Excel exports every day; until it passes, the panel keeps reading the exports |
 
 ---
 
@@ -116,7 +118,7 @@ a Hepsiburada question. A nightly backup job runs on the server.
 
 ### 1. Read-only by construction, with one deliberate exception
 
-The collector calls only `GET` endpoints of Hepsiburada's order, accounting and question services.
+The collectors call only `GET` endpoints of Hepsiburada's and Trendyol's services.
 Response bodies are never logged — the log holds only counts, endpoint names and HTTP status — and
 API keys come from the environment and are never printed. The panel's single write, answering a
 customer question, is off by default: it is switched on by a server setting, only after the brand's
@@ -140,17 +142,18 @@ Before handover I added the tests that had never been run. An independent review
 crafted Excel file could exhaust the server's memory; a test reproduced it — a file under 1 KB made
 Node fill 4 GB and crash — and the reader now caps rows, columns, archive entries and the bytes
 actually unpacked. Security headers (CSP, HSTS, frame and referrer rules) were added and checked; an
-OWASP ZAP baseline scan of the server reported 0 failures; 11 Playwright browser tests click through
+OWASP ZAP baseline scan of the server reported 0 failures; Playwright browser tests click through
 every section, including uploading a malicious Excel file; a light load test (10 clients for 30 s, 1,842
 requests, all successful, median 108 ms) left the other sites on the same server unaffected.
 
-### 4. No customer personal data, enforced at two doors
+### 4. No buyer identity data, enforced at two doors
 
-The data model's first rule is that **buyer personal data never enters the database**. The collector
-keeps only non-personal fields from each order. The Excel reader writes only columns that appear in
+The data model's first rule is that **buyer names, addresses, phone numbers and e-mails never enter the
+database**; it has no fields for them. The collector keeps only non-personal fields from each order. The Excel reader writes only columns that appear in
 an explicit allow-list — if an export ever contains an unexpected column, the import **stops**
 instead of storing it, so a changed or broken export cannot leak a personal field into the panel.
-Imports run in a single transaction: all rows or none.
+Imports run in a single transaction: all rows or none. One thing is stored as written: the text of customer
+questions, because it has to be read and answered.
 
 ### 5. Profit uses the marketplace's numbers, not ours
 
@@ -189,8 +192,8 @@ Node's built-in scrypt — no extra dependency.
 | Layer | Technology |
 |---|---|
 | App | Next.js 16, React 19, TypeScript, Prisma ORM 7, SQLite via libSQL |
-| Data in | Node collector (Hepsiburada REST, GET only), Python Excel reader with allow-list · one write: Hepsiburada question answer |
-| Quality | Node test runner (20 test files), Python unit tests for the Excel reader, Playwright browser tests, OWASP ZAP baseline scan |
+| Data in | Node collectors (Hepsiburada REST live, Trendyol REST in trial; GET only), Python Excel reader with allow-list · one write: Hepsiburada question answer |
+| Quality | Node test runner, Python unit tests for the Excel reader, Playwright browser tests, OWASP ZAP baseline scan |
 | Delivery | Docker, GitHub Actions → GHCR, Caddy, nightly backup |
 
 ---

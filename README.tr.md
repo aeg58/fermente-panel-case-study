@@ -4,8 +4,8 @@
 
 **Trendyol ve Hepsiburada'da satan bir marka için satış, kâr, hakediş denetimi ve müşteri sorusu paneli**
 
-![Durum](https://img.shields.io/badge/durum-kendi%20sunucusunda%20·%20teslime%20haz%C4%B1rl%C4%B1k-2e7d32)
-![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v0.24.0--rc.1%20·%205%20Kas%C4%B1m%202026-455a64)
+![Durum](https://img.shields.io/badge/durum-kullan%C4%B1mda-2e7d32)
+![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.3.1%20·%208%20Aral%C4%B1k%202026-455a64)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
 ![Prisma](https://img.shields.io/badge/Prisma-7-2d3748?logo=prisma)
@@ -32,11 +32,11 @@ Black Wool Project · **Project Lead & Developer** · [English](README.md)
 | **Müşteri** | Fermente Mutfağım — fermente gıdalar ve doğal bakım ürünleri, iki pazaryerinde satış |
 | **Ne** | İki pazaryerinde de **fiyata, stoğa ya da ilana hiç dokunmayan** bir raporlama paneli. Tek yazma işi, bir Hepsiburada müşteri sorusuna cevaptır; önizleme ve ikinci tıkla gider |
 | **Ekranlar** | Genel bakış · Siparişler ve iadeler · Ürünler · Finans (hakediş denetimi, ödemeler, reklam, kurallar) · Müşteri soruları |
-| **Veri girişi** | 15 dakikada bir Hepsiburada API'si · günlük Trendyol Excel dökümleri · ürün maliyeti şablonu |
-| **Ölçek** | Bu ay 601 sipariş; hakediş denetimi her sipariş kalemini pazaryerinin kendi kesintisiyle karşılaştırıyor — Ekim'de 614 sipariş, 29'u dikkat |
-| **Kod tabanı** | 28 model · `src` altında ~6.600 satır TypeScript · ana dalda 524 commit · 21 sınav dosyası / ~130 sınav durumu (11'i tarayıcı sınavı) |
+| **Veri girişi** | 15 dakikada bir Hepsiburada API'si · günlük Trendyol Excel dökümleri; Trendyol API okuyucusu deneme aşamasında (bkz. *Yapımda*) · ürün maliyeti şablonu |
+| **Ölçek** | Hakediş denetimi her sipariş kalemini pazaryerinin kendi kesintisiyle karşılaştırıyor: Ekim 2026'da 614 sipariş, 29'u dikkat |
+| **Kod tabanı** | 33 model · `src` altında ~9.000 satır TypeScript (sınavlar hariç) · ana dalda ~680 commit · 29 sınav dosyası / ~200 sınav durumu (tarayıcı sınavları dahil) |
 
-<sub>Kod tabanı sayıları 6 Kasım 2026'da depodan ölçüldü (ilk yayın 28 Ekim: v0.10.7-rc.1). Sipariş sayıları 28 Ekim 2026'da çalışan panelden okundu.</sub>
+<sub>Kod tabanı sayıları 16 Aralık 2026'da ana daldan ölçüldü (ilk yayın 28 Ekim: v0.10.7-rc.1). Sipariş sayıları 28 Ekim 2026'da çalışan panelden okundu.</sub>
 
 ---
 
@@ -63,13 +63,15 @@ yetkisi vermeden.
 | **Finans · ödemeler ve reklam** | Paranın ne zaman ödeneceği ve dönem başına reklam gideri |
 | **Müşteri soruları** | İki pazaryerinden sorular tek kutuda; ortanca cevap süresi, cevapsız süresi dolan sorular ve sahibin kendisinin cevaplaması için **sağlıkla ilgili diye işaretlenen** sorular. Hepsiburada soruları panelden cevaplanabiliyor |
 | **Kullanıcılar ve roller** | Yalnız kendi bölümünü açan sipariş, envanter ve finans rolleri; bir kişiye birden çok rol verilebiliyor. Her ekranı adım adım tanıtan, ilk girişte bir kez önerilen rehber turu |
+| **Sabah e-postası** | Her sabah 08:00'de iki pazaryerinin dünkü satışları, paneldekiyle aynı sayılarla. 6 Kasım 2026'dan beri gönderiliyor, şimdilik Black Wool ekibine |
+| **Asistan** | Panelin kendi verisi hakkındaki soruları sade dille cevaplar. Yalnız okur; en sık sorular model çağrılmadan kodla, kalanı aylık harcama tavanı altında Claude Haiku 5.5 ile cevaplanır. Panel verisindeki e-posta adresleri ve telefon numaraları modele gitmeden silinir |
 
 ### Yapımda
 
 | Özellik | Durum |
 |---|---|
-| **Trendyol sorularını cevaplama** | Hepsiburada'ya cevap tamam (bkz. karar 2). Trendyol aynı korumaları kullanacak; markanın Trendyol API anahtarını bekliyor |
-| **Sabah özet e-postası** | Sistemin panel ve toplayıcının yanındaki üçüncü parçası olarak planlandı: sahip her sabah 08:00'de dünün özetini alır, sayılar paneldekilerle birebir; yönetici kopyasında bir durum satırı olur (toplayıcının son çalışması, gelen sipariş ve soru sayısı) |
+| **Trendyol sorularını cevaplama** | Hepsiburada'ya cevap tamam (bkz. karar 2). Trendyol aynı korumaları kullanacak; henüz yapılmadı |
+| **Trendyol API'si** | Sipariş okuyucusu yazıldı ve ana dala girdi (16 Aralık 2026): 15 dakikada bir, yalnız `GET`, kişisel alanlar kaydedilmeden atılıyor. 1–14 Aralık için gerçek API'yle karşılaştırıldı: Excel dökümlerindeki 151 sipariş satırının hepsi aynı tutarlarla bulundu. Bir deneme haftasıyla başlıyor: API verisi **ayrı bir tabloya** yazılıyor ve her gün Excel'le karşılaştırılıyor; hafta geçene kadar panel dökümleri okumayı sürdürüyor |
 
 ---
 
@@ -116,7 +118,7 @@ yedeği çalışıyor.
 
 ### 1. Yapısı gereği yalnız okur — tek bir bilinçli istisnayla
 
-Toplayıcı Hepsiburada'nın sipariş, muhasebe ve soru servislerinin yalnız `GET` uçlarını çağırıyor.
+Toplayıcılar Hepsiburada ve Trendyol servislerinin yalnız `GET` uçlarını çağırıyor.
 Yanıt gövdeleri hiçbir zaman günlüğe yazılmıyor — günlükte yalnız sayı, uç adı ve HTTP durumu var —
 ve API anahtarları ortamdan okunuyor, hiçbir yere basılmıyor. Panelin tek yazma işi olan müşteri
 sorusuna cevap varsayılan olarak kapalı: sunucu ayarıyla, ancak marka tarafı onayladıktan sonra
@@ -144,13 +146,14 @@ sınavı, kötü niyetli bir Excel yüklemesi dahil her bölümü tıklayarak ge
 (30 sn boyunca 10 istemci, 1.842 istek, hepsi başarılı, ortanca 108 ms) aynı sunucudaki öteki
 siteleri etkilemedi.
 
-### 4. Müşteri kişisel verisi yok — iki kapıda birden
+### 4. Alıcının kimlik bilgisi yok — iki kapıda birden
 
-Veri modelinin ilk kuralı **alıcının kişisel verisinin veritabanına hiç girmemesi**. Toplayıcı her
-siparişten yalnız kişisel olmayan alanları alıyor. Excel okuyucu yalnız açık bir izin listesinde
+Veri modelinin ilk kuralı **alıcının adının, adresinin, telefonunun ve e-postasının veritabanına hiç
+girmemesi**; bunlar için alan bile yok. Toplayıcı her siparişten yalnız kişisel olmayan alanları alıyor. Excel okuyucu yalnız açık bir izin listesinde
 adı geçen sütunları yazıyor — bir dökümde beklenmeyen bir sütun çıkarsa onu saklamak yerine
 yükleme **duruyor**; böylece değişmiş ya da bozuk bir döküm panele kişisel bir alan sızdıramıyor.
-Yüklemeler tek işlemde yapılıyor: ya bütün satırlar ya hiçbiri.
+Yüklemeler tek işlemde yapılıyor: ya bütün satırlar ya hiçbiri. Yazıldığı gibi saklanan tek şey müşteri
+sorularının metni; çünkü okunup cevaplanması gerekiyor.
 
 ### 5. Kâr pazaryerinin rakamıyla hesaplanıyor, bizimkiyle değil
 
@@ -190,8 +193,8 @@ düşüyor. Parolalar Node'un yerleşik scrypt'iyle özetleniyor — ek bağıml
 | Katman | Teknoloji |
 |---|---|
 | Uygulama | Next.js 16, React 19, TypeScript, Prisma ORM 7, libSQL üzerinden SQLite |
-| Veri girişi | Node toplayıcı (Hepsiburada REST, yalnız GET), izin listeli Python Excel okuyucu · tek yazma: Hepsiburada soru cevabı |
-| Kalite | Node test çalıştırıcısı (20 sınav dosyası), Excel okuyucu için Python birim sınavları, Playwright tarayıcı sınavları, OWASP ZAP temel taraması |
+| Veri girişi | Node toplayıcılar (Hepsiburada REST canlıda, Trendyol REST denemede; yalnız GET), izin listeli Python Excel okuyucu · tek yazma: Hepsiburada soru cevabı |
+| Kalite | Node test çalıştırıcısı, Excel okuyucu için Python birim sınavları, Playwright tarayıcı sınavları, OWASP ZAP temel taraması |
 | Dağıtım | Docker, GitHub Actions → GHCR, Caddy, gece yedeği |
 
 ---
