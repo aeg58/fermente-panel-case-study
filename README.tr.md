@@ -5,7 +5,7 @@
 **Trendyol ve Hepsiburada'da satan bir marka için satış, kâr, hakediş denetimi ve müşteri sorusu paneli**
 
 ![Durum](https://img.shields.io/badge/durum-kullan%C4%B1mda-2e7d32)
-![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.3.1%20·%208%20Aral%C4%B1k%202026-455a64)
+![Sürüm](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.5.0%20·%2017%20Aral%C4%B1k%202026-455a64)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
 ![Prisma](https://img.shields.io/badge/Prisma-7-2d3748?logo=prisma)
@@ -34,9 +34,9 @@ Black Wool Project · **Project Lead & Developer** · [English](README.md)
 | **Ekranlar** | Genel bakış · Siparişler ve iadeler · Ürünler · Finans (hakediş denetimi, ödemeler, reklam, kurallar) · Müşteri soruları |
 | **Veri girişi** | 15 dakikada bir Hepsiburada API'si · günlük Trendyol Excel dökümleri; Trendyol API okuyucusu deneme aşamasında (bkz. *Yapımda*) · ürün maliyeti şablonu |
 | **Ölçek** | Hakediş denetimi her sipariş kalemini pazaryerinin kendi kesintisiyle karşılaştırıyor: Ekim 2026'da 614 sipariş, 29'u dikkat |
-| **Kod tabanı** | 33 model · `src` altında ~9.000 satır TypeScript (sınavlar hariç) · ana dalda ~680 commit · 29 sınav dosyası / ~200 sınav durumu (tarayıcı sınavları dahil) |
+| **Kod tabanı** | 38 model · `src` altında ~9.000 satır TypeScript (sınavlar hariç) · ana dalda 697 commit · 29 sınav dosyası / ~200 sınav durumu (tarayıcı sınavları dahil) |
 
-<sub>Kod tabanı sayıları 16 Aralık 2026'da ana daldan ölçüldü (ilk yayın 28 Ekim: v0.10.7-rc.1). Sipariş sayıları 28 Ekim 2026'da çalışan panelden okundu.</sub>
+<sub>Model ve commit sayıları 17 Aralık 2026'da, satır ve test sayıları 16 Aralık 2026'da ana daldan ölçüldü (ilk yayın 28 Ekim: v0.10.7-rc.1). Sipariş sayıları 28 Ekim 2026'da çalışan panelden okundu.</sub>
 
 ---
 
@@ -83,7 +83,7 @@ yetkisi vermeden.
 <td width="50%"><img src="docs/screenshots/04-customer-questions.jpg" alt="Müşteri soruları"><br><sub><b>Müşteri soruları.</b> İki pazaryeri için tek kutu; her kaynağın verisinin ne kadar taze olduğu üstte yazıyor. Sağlıkla ilgili sorular kişisel cevap için işaretleniyor.</sub></td>
 </tr>
 <tr>
-<td colspan="2"><img src="docs/screenshots/02-orders-masked.jpg" alt="Siparişler"><br><sub><b>Siparişler.</b> İki pazaryeri tek listede, durum sayılarıyla; sipariş numaraları ve tutarlar kapalı. Müşteri adı hiç saklanmıyor — aşağıya bakın.</sub></td>
+<td colspan="2"><img src="docs/screenshots/02-orders-masked.jpg" alt="Siparişler"><br><sub><b>Siparişler.</b> İki pazaryeri tek listede, durum sayılarıyla; sipariş numaraları ve tutarlar kapalı. Veritabanında alıcı adı ya da adresi için alan yok; bkz. karar 4.</sub></td>
 </tr>
 </table>
 
@@ -129,6 +129,7 @@ açılıyor ve bir sonraki kararın konusu.
 Hepsiburada'nın API'sinde cevabı düzelten ya da silen bir uç yok; bu yüzden bütün korumalar istekten
 **önce** çalışıyor: önizleme, müşterinin sorusunu ve cevabı müşterinin göreceği hâliyle gösteriyor
 (sağlıkla ilgili sorularda kırmızı bir hatırlatmayla) ve cevap ancak ikinci tıkla gidiyor.
+Önizleme ve ikinci tık panelin arayüz akışı; kilit, geri okuma ve bir daha göndermeme kuralı sunucuda uygulanıyor.
 Veritabanına istekten *önce* bir kilit yazılıyor; iki tık ya da iki sekme iki kez gönderemiyor.
 Gönderimden sonra panel soruyu Hepsiburada'dan geri okuyup metni karşılaştırıyor. Üç sonuç var:
 *gönderildi* (geri okundu, aynı), *gönderilmedi* (reddedildi, Hepsiburada'da cevap yok — yeniden
@@ -153,7 +154,7 @@ girmemesi**; bunlar için alan bile yok. Toplayıcı her siparişten yalnız ki�
 adı geçen sütunları yazıyor — bir dökümde beklenmeyen bir sütun çıkarsa onu saklamak yerine
 yükleme **duruyor**; böylece değişmiş ya da bozuk bir döküm panele kişisel bir alan sızdıramıyor.
 Yüklemeler tek işlemde yapılıyor: ya bütün satırlar ya hiçbiri. Yazıldığı gibi saklanan tek şey müşteri
-sorularının metni; çünkü okunup cevaplanması gerekiyor.
+sorularının metni; alıcının adı ya da kimliği olmadan, çünkü okunup cevaplanması gerekiyor. Alıcı soruya yine de kişisel bilgi yazabilir; bu yüzden soru metinleri en çok iki yıl tutulup siliniyor ve asistan, modele bir şey gitmeden önce içlerindeki e-posta adreslerini ve telefon numaralarını gizliyor.
 
 ### 5. Kâr pazaryerinin rakamıyla hesaplanıyor, bizimkiyle değil
 
