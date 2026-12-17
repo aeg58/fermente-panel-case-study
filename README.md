@@ -5,7 +5,7 @@
 **Sales, profit, payout-audit and customer-question dashboard for a brand selling on Trendyol and Hepsiburada**
 
 ![Status](https://img.shields.io/badge/status-in%20use-2e7d32)
-![Release](https://img.shields.io/badge/release-v1.3.1%20·%208%20Dec%202026-455a64)
+![Release](https://img.shields.io/badge/release-v1.5.0%20·%2017%20Dec%202026-455a64)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
 ![Prisma](https://img.shields.io/badge/Prisma-7-2d3748?logo=prisma)
@@ -34,9 +34,9 @@ Black Wool Project · **Project Lead & Developer** · [Türkçe](README.tr.md)
 | **Screens** | Overview · Orders & returns · Products · Finance (payout audit, payments, advertising, rules) · Customer questions |
 | **Data in** | Hepsiburada API every 15 minutes · Trendyol daily Excel exports, with a Trendyol API reader in its trial stage (see *In progress*) · product cost template |
 | **Scale** | Payout audit checks every order line against the marketplace's own deductions: 614 orders in October 2026, 29 flagged |
-| **Codebase** | 33 models · ~9,000 lines of TypeScript in `src` (tests excluded) · ~680 commits on the main branch · 29 test files / ~200 test cases, including browser tests |
+| **Codebase** | 38 models · ~9,000 lines of TypeScript in `src` (tests excluded) · 697 commits on the main branch · 29 test files / ~200 test cases, including browser tests |
 
-<sub>Codebase figures measured from the main branch on 16 Dec 2026 (first published 28 Oct: v0.10.7-rc.1). Order figures read from the running panel on 28 Oct 2026.</sub>
+<sub>Model and commit counts measured from the main branch on 17 Dec 2026; line and test counts on 16 Dec 2026 (first published 28 Oct: v0.10.7-rc.1). Order figures read from the running panel on 28 Oct 2026.</sub>
 
 ---
 
@@ -83,7 +83,7 @@ or listings in the shops.
 <td width="50%"><img src="docs/screenshots/04-customer-questions.jpg" alt="Customer questions"><br><sub><b>Customer questions.</b> One inbox for both marketplaces, with the data freshness of each source shown at the top; health-related questions are flagged for a personal answer.</sub></td>
 </tr>
 <tr>
-<td colspan="2"><img src="docs/screenshots/02-orders-masked.jpg" alt="Orders"><br><sub><b>Orders.</b> Both marketplaces in one list with status counts; order numbers and amounts masked. No customer names are stored — see below.</sub></td>
+<td colspan="2"><img src="docs/screenshots/02-orders-masked.jpg" alt="Orders"><br><sub><b>Orders.</b> Both marketplaces in one list with status counts; order numbers and amounts masked. The database has no fields for buyer names or addresses; see decision 4.</sub></td>
 </tr>
 </table>
 
@@ -128,7 +128,7 @@ side approved it, and it is the subject of the next decision.
 
 Hepsiburada's API has no endpoint to edit or delete an answer, so every safeguard runs **before**
 the request: a preview shows the customer's question and the answer exactly as the customer will see
-it (with a red reminder on health-related questions), and only a second click sends it. A database
+it (with a red reminder on health-related questions), and only a second click sends it. The preview and the second click are the panel's interface flow; the lock, the read-back and the never-resend rule are enforced on the server. A database
 lock is written *before* the request, so two clicks or two tabs cannot send twice. After sending, the
 panel reads the question back from Hepsiburada and compares the text. There are three outcomes:
 *sent* (read back, identical), *not sent* (rejected, no answer on Hepsiburada — the user can retry)
@@ -153,7 +153,7 @@ database**; it has no fields for them. The collector keeps only non-personal fie
 an explicit allow-list — if an export ever contains an unexpected column, the import **stops**
 instead of storing it, so a changed or broken export cannot leak a personal field into the panel.
 Imports run in a single transaction: all rows or none. One thing is stored as written: the text of customer
-questions, because it has to be read and answered.
+questions, without the buyer's name or ID, because it has to be read and answered. A buyer can still type personal details into a question, so question texts are deleted after at most two years, and the assistant masks e-mail addresses and phone numbers in them before anything reaches the model.
 
 ### 5. Profit uses the marketplace's numbers, not ours
 
